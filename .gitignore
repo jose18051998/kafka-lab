@@ -8,3 +8,6 @@ out/
 
 # macOS
 .DS_Store
+
+# Logs of the experiments
+*.log
