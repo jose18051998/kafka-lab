@@ -27,7 +27,7 @@ class TradeGenerator {
         Trade trade = trades.next();
         log.info("sending   {} {}", trade.id(), trade.account());
 
-        kafka.send(TOPIC, trade.id(), trade).whenComplete((result, error) -> {
+        kafka.send(TOPIC, trade.account(), trade).whenComplete((result, error) -> {
             if (error != null) {
                 log.error("failed    {} {}: {}", trade.id(), trade.account(), error.toString());
                 return;
