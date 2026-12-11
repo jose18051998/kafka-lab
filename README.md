@@ -1,0 +1,27 @@
+# Kafka lab
+
+A small trade pipeline in Spring Boot, built to learn Kafka.
+
+## The generator
+
+A Spring Boot app with no web server. It connects to the broker at `localhost:9092`.
+
+**Every second** it makes one random trade and sends it to the topic `trades`.
+
+**A trade** has:
+- `id`: the run's id (8 characters, new each time the app starts), a dash, and the trade's number in that run, counting from 1: `3f2a91bc-17`
+- `account`: one of `acc-1` to `acc-5`
+- `side`: `BUY` or `SELL`
+- `quantity`: 1 to 10
+- `symbol`: `AAPL`, `MSFT`, `NVDA` or `TSLA`
+- `createdAt`: when it was made
+
+**The event:**
+- Key: the trade's account, as a string
+- Value: the trade in JSON, with no type headers
+- `acks=all`
+
+**The log**, for each trade:
+- `sending   <id> <account>` before sending it
+- `confirmed <id> <account>: partition <p>, offset <o>` when the broker answers: where the broker stored it
+- `failed    <id> <account>: <error>` if sending fails
