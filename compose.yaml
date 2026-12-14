@@ -4,3 +4,13 @@ services:
     container_name: kafka-lab
     ports:
       - "9092:9092"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: kafka-lab-postgres
+    environment:
+      POSTGRES_DB: positions
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+    ports:
+      - "5433:5432"
