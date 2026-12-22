@@ -11,3 +11,4 @@ out/
 
 # Logs of the experiments
 *.log
+logs/
