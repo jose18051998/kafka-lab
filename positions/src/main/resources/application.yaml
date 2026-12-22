@@ -10,6 +10,8 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
       properties:
         spring.json.value.default.type: kafkalab.positions.Trade
+    listener:
+      ack-mode: manual
   datasource:
     url: jdbc:postgresql://localhost:5433/positions
     username: lab
