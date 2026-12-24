@@ -19,7 +19,7 @@ class PositionRepository {
                 INSERT INTO positions (account, symbol, quantity)
                 VALUES (:account, :symbol, :change)
                 ON CONFLICT (account, symbol)
-                DO UPDATE SET quantity = excluded.quantity
+                DO UPDATE SET quantity = positions.quantity + excluded.quantity
                 RETURNING quantity
                 """)
                 .param("account", trade.account())
