@@ -50,6 +50,8 @@ Start a second copy of `positions` to see the group share out the partitions.
 | Ask for two copies of a partition with one broker | The broker refuses: each copy must be on a different broker |
 | Add up one account's trades in the topic | The sum matches its position in PostgreSQL |
 | Start a second copy of `positions`, then stop it | The partitions are split 2 + 1. When it stops, the first copy takes its partition back and carries on at the next trade. Each trade was read once |
+| Start two new groups on a topic with old trades | With `latest`, `notifications` reads only new trades. With `earliest`, `analytics` reads them all |
+| Slow `analytics` down to 2 seconds per trade | Its lag reaches about 40 trades in a minute. The other groups stay at 0, and the generator doesn't notice |
 
 Known limitation: the position and the consumer's offset are saved separately. If `positions` crashes between the two, it applies that trade again when it restarts. Making it idempotent is one of the next steps.
 
