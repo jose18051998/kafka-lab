@@ -1,40 +1,52 @@
 # Kafka lab
 
-A small trade pipeline in Spring Boot, built to learn Kafka.
+A small trade pipeline in Java 21 and Spring Boot, built to learn Kafka by running experiments on it. It's a work in progress.
 
-## The generator
+```
+generator ──> topic "trades" (3 partitions, key = account) ──> positions ──> PostgreSQL
+```
 
-A Spring Boot app with no web server. It connects to the broker at `localhost:9092`.
+- **`generator`** sends one random trade per second, with the account as the event's key.
+- **`positions`** is a consumer group that keeps how many shares of each symbol every account holds. An account's trades share a key, so they share a partition and arrive in order.
 
-**Every second** it makes one random trade and sends it to the topic `trades`.
+The trades are random, so an account can sell shares it doesn't have and a position can be negative.
 
-**A trade** has:
-- `id`: the run's id (8 characters, new each time the app starts), a dash, and the trade's number in that run, counting from 1: `3f2a91bc-17`
-- `account`: one of `acc-1` to `acc-5`
-- `side`: `BUY` or `SELL`
-- `quantity`: 1 to 10
-- `symbol`: `AAPL`, `MSFT`, `NVDA` or `TSLA`
-- `createdAt`: when it was made
+## Run it
 
-**The event:**
-- Key: the trade's account, as a string
-- Value: the trade in JSON, with no type headers
-- `acks=all`
+You need Docker and Java 21.
 
-**The log**, for each trade:
-- `sending   <id> <account>` before sending it
-- `confirmed <id> <account>: partition <p>, offset <o>` when the broker answers: where the broker stored it
-- `failed    <id> <account>: <error>` if sending fails
+```sh
+docker compose up -d
 
-## The positions consumer
+# Create the topic first: otherwise the broker creates it with a single partition
+docker exec kafka-lab /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --create --topic trades --partitions 3 --replication-factor 1
 
-A Spring Boot app with no web server, in the consumer group `positions`. It reads the topic `trades` and keeps each account's position in PostgreSQL, at `localhost:5433`.
+./gradlew build
+```
 
-**A position** is how many shares of one symbol an account holds. The table `positions` has one row per account and symbol:
-- A `BUY` adds its quantity, and a `SELL` subtracts it
-- A position can be negative: the trades are random, so an account can sell shares it doesn't have
-- The app creates the table when it starts, if it doesn't exist
+Then each app in its own terminal:
 
-**A new group** starts at the oldest trade still in the topic.
+```sh
+java -jar generator/build/libs/generator.jar
+java -jar positions/build/libs/positions.jar
+```
 
-**The log**, one line for each trade: `partition <p>, offset <o>: <account> <side> <quantity> <symbol> -> position <new quantity>`
+Start a second copy of `positions` to see the group share out the partitions.
+
+## What the experiments showed
+
+| Experiment | Result |
+|---|---|
+| Stop the broker for 30 seconds while the generator runs with `acks=all` | Sending paused, then caught up. Every trade reached the topic, once each |
+| Send with `acks=0` | The producer doesn't wait for the broker, so it never learns the event's offset: it reports -1 |
+| Send with `acks=1` | The producer turns idempotence off: it needs `acks=all` |
+| Ask for two copies of a partition with one broker | The broker refuses: each copy must be on a different broker |
+| Add up one account's trades in the topic | The sum matches its position in PostgreSQL |
+| Start a second copy of `positions`, then stop it | The partitions are split 2 + 1. When it stops, the first copy takes its partition back and carries on at the next trade. Each trade was read once |
+
+Known limitation: the position and the consumer's offset are saved separately. If `positions` crashes between the two, it applies that trade again when it restarts. Making it idempotent is one of the next steps.
+
+## How it was built
+
+This is a learning project, and Claude Code wrote the code. For each step I predicted what would happen, ran the experiments, and asked about the code until I could explain it. Then Claude planted bugs for me to find and fix by hand: those are the "bug hunt" commits.
