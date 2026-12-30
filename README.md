@@ -3,11 +3,15 @@
 A small trade pipeline in Java 21 and Spring Boot, built to learn Kafka by running experiments on it. It's a work in progress.
 
 ```
-generator ──> topic "trades" (3 partitions, key = account) ──> positions ──> PostgreSQL
+generator ──> topic "trades" (3 partitions, key = account) ──┬──> positions ──> PostgreSQL
+                                                             ├──> notifications
+                                                             └──> analytics
 ```
 
 - **`generator`** sends one random trade per second, with the account as the event's key.
 - **`positions`** is a consumer group that keeps how many shares of each symbol every account holds. An account's trades share a key, so they share a partition and arrive in order.
+- **`notifications`** tells each client that their trade went through, with a line in the log.
+- **`analytics`** counts the trades of each symbol, in memory.
 
 The trades are random, so an account can sell shares it doesn't have and a position can be negative.
 
@@ -30,6 +34,8 @@ Then each app in its own terminal:
 ```sh
 java -jar generator/build/libs/generator.jar
 java -jar positions/build/libs/positions.jar
+java -jar notifications/build/libs/notifications.jar
+java -jar analytics/build/libs/analytics.jar
 ```
 
 Start a second copy of `positions` to see the group share out the partitions.
