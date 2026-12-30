@@ -51,4 +51,4 @@ Known limitation: the position and the consumer's offset are saved separately. I
 
 This is a learning project, and Claude Code wrote the code. For each step I predicted what would happen, ran the experiments, and asked about the code until I could explain it.
 
-Then comes a bug hunt: Claude plants bugs in the code, and I find and fix them without any AI. I work from the symptoms and the logs, with the documentation (mostly Spring Kafka's), the occasional Stack Overflow answer, and trial and error. Those are the "bug hunt" commits.
+Then comes a bug hunt: Claude plants bugs in the code, and I find and fix them without any AI. I work from the symptoms and the logs, with the documentation (mostly Spring Kafka's), the occasional Stack Overflow post, and trial and error. Those are the "bug hunt" commits.
