@@ -12,7 +12,7 @@ class TradeListener {
 
     private static final Logger log = LoggerFactory.getLogger(TradeListener.class);
 
-    @KafkaListener(topics = "trades")
+    @KafkaListener(topics = "trade")
     void onTrade(ConsumerRecord<String, Trade> event) {
         Trade trade = event.value();
 
