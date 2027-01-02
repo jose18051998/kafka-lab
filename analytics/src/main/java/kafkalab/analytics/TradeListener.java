@@ -28,7 +28,7 @@ class TradeListener {
     @KafkaListener(topics = "trades")
     void onTrade(ConsumerRecord<String, Trade> event) throws InterruptedException {
         Thread.sleep(delay);
-        tradesBySymbol.merge(event.value().symbol(), event.value().quantity(), Integer::sum);
+        tradesBySymbol.merge(event.value().symbol(), 1, Integer::sum);
 
         log.info("partition {}, offset {}: {}", event.partition(), event.offset(), tradesBySymbol);
     }
